@@ -318,7 +318,16 @@ events:SetScript("OnEvent", function(self, event, unit)
         -- one of these two calls, as does its own spec switch.
         hooksecurefunc("PawnInvalidateBestItems", Refresh)
         hooksecurefunc("PawnResetTooltips", Refresh)
-        if API.RegisterUpgradeJudge then API.RegisterUpgradeJudge({ extension = KEY, rate = Judge }) end
+        -- The Forever Leveling BiS extension judges @upgrades while its switch is on.
+        if API.RegisterUpgradeJudge then
+            local judge = { extension = KEY, rate = Judge }
+            if not (API.HasAction("flbis", "judges") and API.CallAction("flbis", "judges") == true) then
+                API.RegisterUpgradeJudge(judge)
+            end
+            API.On("flbis", "judgeChanged", function(on)
+                if not on then API.RegisterUpgradeJudge(judge) end
+            end)
+        end
         API.On("loot", "changed", Reload)
         -- The loot list loads after the login settles, not during it.
         C_Timer.After(FIRST_LOAD_DELAY, function() API.CallAction("loot", "ensure", Reload) end)

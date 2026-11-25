@@ -49,20 +49,24 @@ Harness.ITEMS = {
     [1003] = { equipLoc = "INVTYPE_HEAD", link = "|Hitem:1003|h[Hood]|h" },
 }
 
--- opts.pawn = false: Pawn not loaded. Returns ctx with what the files
+-- opts.pawn = false: Pawn not loaded; opts.flbis = true or false: the
+-- Forever Leveling BiS extension there, judging @upgrades or not. Returns ctx with what the files
 -- registered (extension, decorator, judge), the frames they made, and
 -- ctx.Fire(event) / ctx.Frame() to drive them.
 function Harness.Load(opts)
     opts = opts or {}
-    local ctx = { frames = {}, printed = {}, timers = {}, refreshed = 0 }
+    local ctx = { frames = {}, printed = {}, timers = {}, refreshed = 0, listeners = {} }
     local api = {
         VERSION = 1,
         RegisterExtension = function(def) ctx.extension = def end,
         RegisterRowDecorator = function(def) ctx.decorator = def end,
         RegisterUpgradeJudge = function(def) ctx.judge = def end,
-        HasAction = function() return true end,
-        CallAction = function() return nil end,
-        On = function() end,
+        HasAction = function(id) return id ~= "flbis" or opts.flbis ~= nil end,
+        CallAction = function(id, name)
+            if id == "flbis" and name == "judges" then return opts.flbis end
+            return nil
+        end,
+        On = function(id, event, fn) ctx.listeners[id .. "." .. event] = fn end,
         RefreshUpgrades = function() end,
         RefreshRowDecorations = function() ctx.refreshed = ctx.refreshed + 1 end,
     }

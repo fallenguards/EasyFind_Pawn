@@ -55,4 +55,22 @@ function T.any_gear_on_a_row_is_rated_not_only_boss_loot()
     True(ctx.judge ~= nil, "@upgrades is judged by Pawn")
 end
 
+function T.forever_leveling_bis_judges_while_its_switch_is_on()
+    local ctx = Harness.Load({ flbis = true })
+    ctx.Fire("PLAYER_ENTERING_WORLD")
+    Eq(ctx.judge, nil, "Pawn stands aside while the other extension judges")
+    local changed = ctx.listeners["flbis.judgeChanged"]
+    True(changed ~= nil, "it hears the other extension's switch")
+    changed(true)
+    Eq(ctx.judge, nil, "still aside while on")
+    changed(false)
+    True(ctx.judge ~= nil and ctx.judge.extension == "pawn", "its switch off: Pawn judges again")
+end
+
+function T.judges_when_the_other_extension_does_not()
+    local ctx = Harness.Load({ flbis = false })
+    ctx.Fire("PLAYER_ENTERING_WORLD")
+    True(ctx.judge ~= nil and ctx.judge.extension == "pawn", "Pawn judges")
+end
+
 return T
