@@ -4,6 +4,13 @@ All notable changes to EasyFind: Pawn Extension are documented in this file.
 
 ---
 
+## [1.1.0] - 2026-12-16
+
+### Changed
+- On WoW Forever, while the EasyFind: Forever Leveling BiS Extension switch is on, that extension ranks your @upgrades instead of Pawn, and Pawn ranks them again when it is off
+
+---
+
 ## [1.0.1] - 2026-11-23
 
 ### Changed
