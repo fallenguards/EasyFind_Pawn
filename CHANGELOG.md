@@ -4,6 +4,13 @@ All notable changes to EasyFind: Pawn Extension are documented in this file.
 
 ---
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- A boss's row now says how many of its drops Pawn rates as upgrades for you, like "2 upgrades for you".
+
+---
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed
