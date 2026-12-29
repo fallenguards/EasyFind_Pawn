@@ -73,4 +73,55 @@ function T.judges_when_the_other_extension_does_not()
     True(ctx.judge ~= nil and ctx.judge.extension == "pawn", "Pawn judges")
 end
 
+-- A boss row says how many of its drops Pawn rates upgrades.
+local LOOT = {
+    { itemID = 1001, encounterID = 77, bossName = "Hollow King" },
+    { itemID = 1003, encounterID = 77, bossName = "Hollow King" },
+    { itemID = 1004, encounterID = 77, bossName = "Hollow King" },
+    { itemID = 1005, encounterID = 78, bossName = "Gatekeeper" },
+}
+
+local function WithLoot()
+    Harness.ITEMS[1004] = { equipLoc = "INVTYPE_ROBE", link = "|Hitem:1004|h[Second Robe]|h" }
+    Harness.ITEMS[1005] = { equipLoc = "INVTYPE_HEAD", link = "|Hitem:1005|h[Hood of Gates]|h" }
+    local ctx = Harness.Load({ loot = LOOT })
+    ctx.Fire("PLAYER_ENTERING_WORLD")
+    ctx.Settle()
+    return ctx, ctx.decorators.pawnboss
+end
+
+function T.a_boss_row_counts_its_drops_that_are_upgrades()
+    local ctx, d = WithLoot()
+    True(d ~= nil and d.extension == "pawn" and d.categories[1] == "Boss", "a decorator of its own for boss rows")
+    local boss = { name = "Hollow King", category = "Boss", encounterID = 77 }
+    d.applies(boss)
+    ctx.Settle()
+    True(d.applies(boss), "two robes of three drops are upgrades")
+    Eq(d.subtext(boss), "2 upgrades for you")
+end
+
+function T.a_boss_with_no_upgrade_gets_no_mark()
+    local ctx, d = WithLoot()
+    local boss = { name = "Gatekeeper", category = "Boss", encounterID = 78 }
+    d.applies(boss)
+    ctx.Settle()
+    True(not d.applies(boss), "its one drop is no upgrade")
+    Eq(d.subtext(boss), nil)
+    True(not d.applies({ name = "Unknown", category = "Boss", encounterID = 99 }), "a boss with no drops listed")
+end
+
+function T.one_upgrade_reads_in_the_singular_and_a_drop_row_is_not_a_boss()
+    WithLoot()
+    Harness.ITEMS[1004].link = "|Hitem:1004|h[Plain Tunic]|h"
+    local ctx = Harness.Load({ loot = LOOT })
+    ctx.Fire("PLAYER_ENTERING_WORLD")
+    ctx.Settle()
+    local d = ctx.decorators.pawnboss
+    local boss = { name = "Hollow King", category = "Boss", encounterID = 77 }
+    d.applies(boss)
+    ctx.Settle()
+    Eq(d.subtext(boss), "1 upgrade for you")
+    True(not d.applies({ itemID = 1001, encounterID = 77 }), "a drop's own row keeps its own mark")
+end
+
 return T

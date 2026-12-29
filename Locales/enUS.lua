@@ -10,6 +10,8 @@ L["EXT_DESC"] = "Any item's Pawn upgrade value in EasyFind, with its upgrades ra
 
 L["MARK_FMT"] = "+%d%% %s"
 L["MARK_BIG_FMT"] = "Upgrade for %s"
+L["BOSS_UPGRADE_ONE"] = "1 upgrade for you"
+L["BOSS_UPGRADES_FMT"] = "%d upgrades for you"
 L["REPLACES_FMT"] = "Replaces %s"
 L["ALSO_FMT"] = "Also +%d%% for %s"
 L["MENU_COMPARE"] = "Compare in Pawn"

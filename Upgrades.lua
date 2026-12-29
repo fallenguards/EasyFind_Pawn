@@ -25,6 +25,7 @@ local sformat, floor, debugprofilestop = string.format, math.floor, debugprofile
 local S = {
     ready = false,
     byItem = {},    -- itemID -> loot entry from EasyFind
+    byBoss = {},    -- encounterID -> its drops' itemIDs
     verdict = {},   -- itemID -> upgrade table, false when rated no upgrade
     ratedGen = {},  -- itemID -> gen its verdict was rated in
     gen = 1,        -- bumped when the gear, spec, scales or loot change
@@ -186,10 +187,20 @@ local function Reload()
     if not S.ready then return end
     local list = API.CallAction("loot", "entries")
     if type(list) ~= "table" then return end
-    S.byItem = {}
+    S.byItem, S.byBoss = {}, {}
     for i = 1, #list do
         local e = list[i]
-        if e.itemID then S.byItem[e.itemID] = e end
+        if e.itemID then
+            S.byItem[e.itemID] = e
+            if e.encounterID then
+                local drops = S.byBoss[e.encounterID]
+                if not drops then
+                    drops = {}
+                    S.byBoss[e.encounterID] = drops
+                end
+                drops[#drops + 1] = e.itemID
+            end
+        end
     end
     for itemID in pairs(S.verdict) do
         if not (S.byItem[itemID] or Wearable(itemID)) then S.verdict[itemID], S.ratedGen[itemID] = nil, nil end
@@ -256,6 +267,24 @@ local function Lines(row, _, tt)
     end
 end
 
+-- A boss's drops that are upgrades, counted as their verdicts come in.
+local function BossUpgrades(row)
+    local drops = S.ready and row.encounterID and not row.itemID and S.byBoss[row.encounterID]
+    if not drops then return 0 end
+    local n = 0
+    for i = 1, #drops do
+        Want(drops[i])
+        if type(S.verdict[drops[i]]) == "table" then n = n + 1 end
+    end
+    return n
+end
+
+local function BossMark(row)
+    local n = BossUpgrades(row)
+    if n == 0 then return nil end
+    return n == 1 and L["BOSS_UPGRADE_ONE"] or sformat(L["BOSS_UPGRADES_FMT"], n)
+end
+
 local function Menu(row)
     local v = S.verdict[row.itemID]
     local link = v and v.link
@@ -301,6 +330,11 @@ if API.RegisterRowDecorator then
         subtext = Mark,
         tooltip = Lines,
         menu = Menu,
+    })
+    API.RegisterRowDecorator({
+        id = KEY .. "boss", extension = KEY, label = L["EXT_NAME"], categories = { "Boss" },
+        applies = function(row) return BossUpgrades(row) > 0 end,
+        subtext = BossMark,
     })
 end
 

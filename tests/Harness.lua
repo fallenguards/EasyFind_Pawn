@@ -55,15 +55,21 @@ Harness.ITEMS = {
 -- ctx.Fire(event) / ctx.Frame() to drive them.
 function Harness.Load(opts)
     opts = opts or {}
-    local ctx = { frames = {}, printed = {}, timers = {}, refreshed = 0, listeners = {} }
+    local ctx = { frames = {}, printed = {}, timers = {}, refreshed = 0, listeners = {}, decorators = {} }
     local api = {
         VERSION = 1,
         RegisterExtension = function(def) ctx.extension = def end,
-        RegisterRowDecorator = function(def) ctx.decorator = def end,
+        RegisterRowDecorator = function(def)
+            ctx.decorators[def.id] = def
+            if def.id == "pawn" then ctx.decorator = def end
+        end,
         RegisterUpgradeJudge = function(def) ctx.judge = def end,
         HasAction = function(id) return id ~= "flbis" or opts.flbis ~= nil end,
-        CallAction = function(id, name)
+        CallAction = function(id, name, fn)
             if id == "flbis" and name == "judges" then return opts.flbis end
+            -- opts.loot: EasyFind's loot list, there once asked for.
+            if id == "loot" and name == "entries" then return opts.loot end
+            if id == "loot" and name == "ensure" and opts.loot and fn then fn() end
             return nil
         end,
         On = function(id, event, fn) ctx.listeners[id .. "." .. event] = fn end,
