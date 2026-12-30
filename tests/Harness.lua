@@ -112,7 +112,7 @@ function Harness.Load(opts)
         -- Pawn rates the robe an upgrade, the hood not.
         PawnIsItemAnUpgrade = function(item)
             if item.link:find("Robe", 1, true) then
-                return { { PercentUpgrade = 0.12, LocalizedScaleName = "Frost" } }
+                return { { PercentUpgrade = opts.gains and opts.gains[item.link] or 0.12, LocalizedScaleName = "Frost" } }
             end
         end,
     }, { __index = _G })

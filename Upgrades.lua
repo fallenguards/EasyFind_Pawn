@@ -19,6 +19,7 @@ local BIG_UPGRADE = 100      -- Pawn's "no number" percent (an empty slot)
 
 local C_Item = C_Item
 local sformat, floor, debugprofilestop = string.format, math.floor, debugprofilestop
+local tsort = table.sort
 
 -- Module state in one table (upvalue limit). A drop is rated when a shown
 -- row or @upgrades asks for it, again after the gear, spec or scales change.
@@ -245,13 +246,17 @@ function Publish()
     end)
 end
 
+local function Gain(v)
+    if v.pct >= BIG_UPGRADE then return sformat(L["MARK_BIG_FMT"], v.scaleName) end
+    return sformat(L["MARK_FMT"], Percent(v.pct), v.scaleName)
+end
+
 -- After the row's subtext: the percent and the scale; on @upgrades, whose
 -- rows show the percent already, the scale alone.
 local function Mark(row)
     local v = S.verdict[row.itemID]
-    if v.pct >= BIG_UPGRADE then return sformat(L["MARK_BIG_FMT"], v.scaleName) end
-    if row.upgradeSlot then return v.scaleName end
-    return sformat(L["MARK_FMT"], Percent(v.pct), v.scaleName)
+    if row.upgradeSlot and v.pct < BIG_UPGRADE then return v.scaleName end
+    return Gain(v)
 end
 
 -- Under the row's tooltip: what the drop replaces, the other scales it helps.
@@ -283,6 +288,23 @@ local function BossMark(row)
     local n = BossUpgrades(row)
     if n == 0 then return nil end
     return n == 1 and L["BOSS_UPGRADE_ONE"] or sformat(L["BOSS_UPGRADES_FMT"], n)
+end
+
+local function ByGain(a, b)
+    if a.pct ~= b.pct then return a.pct > b.pct end
+    return a.link < b.link
+end
+
+-- Under a boss row's tooltip: those drops, the biggest upgrade first.
+local function BossLines(row, _, tt)
+    local drops, list = S.byBoss[row.encounterID], {}
+    for i = 1, #drops do
+        local v = S.verdict[drops[i]]
+        if v then list[#list + 1] = v end
+    end
+    tsort(list, ByGain)
+    tt:AddLine(L["BOSS_TIP"], 1, 0.82, 0)
+    for i = 1, #list do tt:AddDoubleLine(list[i].link, Gain(list[i]), 1, 1, 1, 0.25, 1, 0.25) end
 end
 
 local function Menu(row)
@@ -335,6 +357,7 @@ if API.RegisterRowDecorator then
         id = KEY .. "boss", extension = KEY, label = L["EXT_NAME"], categories = { "Boss" },
         applies = function(row) return BossUpgrades(row) > 0 end,
         subtext = BossMark,
+        tooltip = BossLines,
     })
 end
 

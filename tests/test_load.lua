@@ -100,6 +100,26 @@ function T.a_boss_row_counts_its_drops_that_are_upgrades()
     Eq(d.subtext(boss), "2 upgrades for you")
 end
 
+-- Hovered, the boss row names those drops with their gain.
+function T.a_boss_rows_tooltip_lists_its_upgrades_biggest_first()
+    Harness.ITEMS[1006] = { equipLoc = "INVTYPE_ROBE", link = "|Hitem:1006|h[Grand Robe]|h" }
+    local loot = { { itemID = 1001, encounterID = 77 }, { itemID = 1003, encounterID = 77 }, { itemID = 1006, encounterID = 77 } }
+    local ctx = Harness.Load({ loot = loot, gains = { ["|Hitem:1006|h[Grand Robe]|h"] = 0.3 } })
+    ctx.Fire("PLAYER_ENTERING_WORLD")
+    ctx.Settle()
+    local d, boss = ctx.decorators.pawnboss, { name = "Hollow King", category = "Boss", encounterID = 77 }
+    d.applies(boss)
+    ctx.Settle()
+    local lines = {}
+    local tip = { AddLine = function(_, text) lines[#lines + 1] = text end,
+                  AddDoubleLine = function(_, left, right) lines[#lines + 1] = left .. " " .. right end }
+    d.tooltip(boss, nil, tip)
+    Eq(#lines, 3, "a heading and the two upgrades")
+    Eq(lines[1], "Upgrades, rated by Pawn")
+    Eq(lines[2], "|Hitem:1006|h[Grand Robe]|h +30% Frost")
+    Eq(lines[3], "|Hitem:1001|h[Robe]|h +12% Frost")
+end
+
 function T.a_boss_with_no_upgrade_gets_no_mark()
     local ctx, d = WithLoot()
     local boss = { name = "Gatekeeper", category = "Boss", encounterID = 78 }
