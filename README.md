@@ -10,6 +10,7 @@ Requires Pawn and EasyFind.
 
 - On every gear row EasyFind shows: the percent and the scale after the row's text, what the item replaces in the tooltip, and Compare in Pawn and Open Pawn on the right-click menu.
 - `@upgrades` judged by Pawn's scales for the character you play. Other characters' pages keep EasyFind's own comparison.
+- A boss's row says how many of its drops are upgrades for you, and its tooltip lists them, the biggest first.
 
 ## Dependencies
 

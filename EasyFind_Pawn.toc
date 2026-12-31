@@ -2,7 +2,8 @@
 ## Title: EasyFind [Pawn]
 ## Notes: Search any item and see its Pawn upgrade value: how much better it is for you and for which scale, with EasyFind's upgrades ranked by Pawn. Requires Pawn.
 ## Author: justawower
-## Version: 1.2.0
+## Version: 1.3.0
+## X-EasyFind-News: 1.3.0 Hover a boss to see which of its drops are upgrades for you, the biggest first
 ## X-Curse-Project-ID: 1811898
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
 ## Group: EasyFind
